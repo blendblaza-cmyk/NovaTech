@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaTech | Premium Tech Store</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+    body{background:#f4f6f9;color:#111;line-height:1.6}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:20px 60px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05);position:sticky;top:0;z-index:1000}
+    .logo{font-size:24px;font-weight:800}
+    .nav-links{display:flex;gap:30px}
+    .nav-links a{text-decoration:none;color:#111;font-weight:500}
+    .nav-links a:hover{color:#2563eb}
+    .cart-btn{background:#111;color:#fff;padding:10px 20px;border-radius:30px;cursor:pointer}
+    .hero{padding:100px 60px;background:linear-gradient(135deg,#111827,#1f2937);color:#fff}
+    .hero h1{font-size:48px;margin-bottom:20px}
+    .hero button{padding:14px 28px;border-radius:30px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer}
+    section{padding:80px 60px}
+    .section-title{text-align:center;font-size:32px;margin-bottom:50px;font-weight:700}
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px}
+    .product-card{background:#fff;padding:25px;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.05);transition:.3s}
+    .product-card:hover{transform:translateY(-8px)}
+    .product-image{height:180px;background:#e5e7eb;border-radius:15px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;color:#6b7280}
+    .price{font-weight:700;margin:10px 0}
+    .product-card button{width:100%;padding:10px;border-radius:25px;border:none;background:#111;color:#fff;font-weight:600;cursor:pointer}
+    footer{background:#0f172a;color:#9ca3af;padding:40px;text-align:center}
+    .cart-modal{position:fixed;top:0;right:-400px;width:380px;height:100%;background:#fff;box-shadow:-5px 0 20px rgba(0,0,0,.1);padding:30px;transition:.4s;overflow-y:auto;z-index:2000}
+    .cart-modal.active{right:0}
+    .checkout-btn{width:100%;padding:12px;background:#2563eb;border:none;color:#fff;font-weight:600;border-radius:25px;margin-top:20px;cursor:pointer}
+    #paypal-button-container{margin-top:20px}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">NovaTech</div>
+  <div class="nav-links">
+    <a href="#products">Products</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="cart-btn" onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</div>
+</nav>
+
+<div class="hero">
+  <h1>Premium Technology For The Future</h1>
+  <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+</div>
+
+<section id="products">
+  <h2 class="section-title">Featured Products</h2>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<footer>
+  © 2026 NovaTech. All Rights Reserved.
+</footer>
+
+<div class="cart-modal" id="cart-modal">
+  <h3>Your Cart</h3>
+  <div id="cart-items"></div>
+  <h4>Total: $<span id="cart-total">0</span></h4>
+  <button class="checkout-btn" onclick="payWithStripe()">Pay with Credit Card</button>
+  <div id="paypal-button-container"></div>
+</div>
+
+<script>
+const stripe = Stripe("YOUR_STRIPE_PUBLISHABLE_KEY");
+
+const products=[
+{id:1,name:"Wireless Headphones",price:199},
+{id:2,name:"Smart Watch Pro",price:249},
+{id:3,name:"4K Action Camera",price:299},
+{id:4,name:"Gaming Mouse RGB",price:79},
+{id:5,name:"Mechanical Keyboard",price:149},
+{id:6,name:"Bluetooth Speaker",price:129}
+];
+
+let cart=[];
+
+function renderProducts(){
+const grid=document.getElementById("products-grid");
+products.forEach(p=>{
+grid.innerHTML+=`<div class='product-card'>
+<div class='product-image'>Product Image</div>
+<h3>${p.name}</h3>
+<div class='price'>$${p.price}</div>
+<button onclick='addToCart(${p.id})'>Add to Cart</button>
+</div>`;
+});}
+
+function addToCart(id){
+const product=products.find(p=>p.id===id);
+cart.push(product);
+updateCart();}
+
+function updateCart(){
+document.getElementById("cart-count").innerText=cart.length;
+let total=0;let html="";
+cart.forEach(item=>{total+=item.price;html+=`<p>${item.name} - $${item.price}</p>`});
+document.getElementById("cart-items").innerHTML=html;
+document.getElementById("cart-total").innerText=total;
+}
+
+function toggleCart(){document.getElementById("cart-modal").classList.toggle("active")}
+
+async function payWithStripe(){
+alert("You must create a Stripe Checkout Session in your Stripe dashboard and replace this with your session ID.");
+}
+
+paypal.Buttons({
+createOrder:function(data,actions){
+let total=document.getElementById("cart-total").innerText;
+return actions.order.create({purchase_units:[{amount:{value:total}}]});},
+onApprove:function(data,actions){
+return actions.order.capture().then(function(details){alert('Payment completed by '+details.payer.name.given_name);cart=[];updateCart();});}
+}).render('#paypal-button-container');
+
+renderProducts();
+</script>
+
+</body>
+</html>
